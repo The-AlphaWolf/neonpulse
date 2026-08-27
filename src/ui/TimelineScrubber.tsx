@@ -12,8 +12,11 @@ const wrapStyle: CSSProperties = {
   left: 8,
   right: 8,
   bottom: 8,
-  padding: '4px 8px',
-  background: 'rgba(0,0,0,0.6)',
+  padding: '6px 10px',
+  borderRadius: 8,
+  border: '1px solid #1e293b',
+  background: 'rgba(4,5,10,0.82)',
+  backdropFilter: 'blur(6px)',
   fontFamily: 'monospace',
   fontSize: 11,
   color: '#e2e8f0',
@@ -63,9 +66,17 @@ export default function TimelineScrubber() {
 
   return (
     <div style={wrapStyle}>
-      <span>
-        tick {tick} / {maxTick} {status === 'seeking' ? '· seeking…' : ''}
-      </span>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <span>
+          <span style={{ color: '#7dd3fc' }}>Timeline</span> — drag to rewind · tick {tick} / {maxTick}
+          {status === 'seeking' ? ' · seeking…' : ''}
+        </span>
+        <span style={{ color: '#64748b', fontSize: 10 }}>
+          <span style={{ color: '#16a34a' }}>■</span> instant &nbsp;
+          <span style={{ color: '#b45309' }}>■</span> slower &nbsp;
+          <span style={{ color: '#374151' }}>■</span> full replay
+        </span>
+      </div>
       <div style={trackStyle}>
         <div style={{ position: 'absolute', inset: 0, display: 'flex' }}>
           <div style={{ width: `${pctPreWindow}%`, background: '#374151' }} title="pre-window: full replay from tick 0" />

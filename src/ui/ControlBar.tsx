@@ -24,21 +24,37 @@ const barStyle: CSSProperties = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: 6,
-  padding: '6px 8px',
-  background: 'rgba(0,0,0,0.6)',
+  padding: '8px 10px',
+  borderRadius: 8,
+  border: '1px solid #1e293b',
+  background: 'rgba(4,5,10,0.82)',
+  backdropFilter: 'blur(6px)',
   color: '#e2e8f0',
   fontFamily: 'monospace',
   fontSize: 12,
-  maxWidth: 320,
+  maxWidth: 300,
 };
 
 const btnStyle: CSSProperties = {
   background: '#0f172a',
   color: '#7dd3fc',
   border: '1px solid #334155',
-  borderRadius: 3,
-  padding: '3px 8px',
+  borderRadius: 4,
+  padding: '4px 9px',
   cursor: 'pointer',
+};
+
+// A disabled button with no explanation reads as broken. These get an explicit
+// "why" instead, and the section header says what unlocks them.
+const lockedBtnStyle: CSSProperties = { ...btnStyle, color: '#475569', borderColor: '#1e293b', cursor: 'not-allowed' };
+
+const sectionStyle: CSSProperties = {
+  width: '100%',
+  marginTop: 4,
+  color: '#64748b',
+  fontSize: 10,
+  letterSpacing: '0.08em',
+  textTransform: 'uppercase',
 };
 
 export default function ControlBar() {
@@ -47,19 +63,37 @@ export default function ControlBar() {
   const selectedNode = useUiStore((s) => s.selectedNode);
   const selectedLink = useUiStore((s) => s.selectedLink);
 
+  const nodeLocked = selectedNode === null;
+  const linkLocked = selectedLink === null;
+  const nodeHint = nodeLocked ? 'Select a node in the scene first' : undefined;
+  const linkHint = linkLocked ? 'Enter a link id in the Inspector first' : undefined;
+
   return (
     <div style={barStyle}>
-      <button style={btnStyle} onClick={() => (status === 'running' ? useSimStore.getState().pause() : useSimStore.getState().play())}>
+      <div style={{ ...sectionStyle, marginTop: 0 }}>Playback</div>
+      <button
+        style={btnStyle}
+        title={status === 'running' ? 'Pause the simulation' : 'Resume the simulation'}
+        onClick={() => (status === 'running' ? useSimStore.getState().pause() : useSimStore.getState().play())}
+      >
         {status === 'running' ? 'Pause' : 'Play'}
       </button>
-      <button style={btnStyle} onClick={() => useSimStore.getState().stepOnce()}>Step</button>
+      <button style={btnStyle} title="Advance exactly one tick" onClick={() => useSimStore.getState().stepOnce()}>Step</button>
       {SPEEDS.map((s) => (
-        <button key={s} style={{ ...btnStyle, borderColor: speed === s ? '#7dd3fc' : '#334155' }} onClick={() => useSimStore.getState().setSpeed(s)}>
+        <button
+          key={s}
+          title={`Run at ${s}x speed`}
+          style={{ ...btnStyle, borderColor: speed === s ? '#7dd3fc' : '#334155', background: speed === s ? '#0c4a6e' : '#0f172a' }}
+          onClick={() => useSimStore.getState().setSpeed(s)}
+        >
           {s}x
         </button>
       ))}
+
+      <div style={sectionStyle}>Scenario — preset chaos</div>
       <select
-        style={btnStyle}
+        style={{ ...btnStyle, width: '100%' }}
+        title="Load a scripted sequence of failures"
         defaultValue=""
         onChange={(e) => {
           if (e.target.value) useSimStore.getState().loadScenario(e.target.value);
@@ -71,32 +105,48 @@ export default function ControlBar() {
           <option key={name} value={name}>{name}</option>
         ))}
       </select>
-      <button style={btnStyle} disabled={selectedNode === null} onClick={() => selectedNode !== null && useSimStore.getState().failNode(selectedNode)}>
+      <div style={sectionStyle}>
+        {nodeLocked ? 'Break things — click a node first' : `Break things — node ${selectedNode}`}
+      </div>
+      <button
+        style={nodeLocked ? lockedBtnStyle : btnStyle}
+        disabled={nodeLocked}
+        title={nodeHint ?? 'Take this node offline — traffic must route around it'}
+        onClick={() => selectedNode !== null && useSimStore.getState().failNode(selectedNode)}
+      >
         Fail Node
       </button>
-      <button style={btnStyle} disabled={selectedNode === null} onClick={() => selectedNode !== null && useSimStore.getState().recoverNode(selectedNode)}>
+      <button
+        style={nodeLocked ? lockedBtnStyle : btnStyle}
+        disabled={nodeLocked}
+        title={nodeHint ?? 'Bring this node back online'}
+        onClick={() => selectedNode !== null && useSimStore.getState().recoverNode(selectedNode)}
+      >
         Recover Node
       </button>
       <button
-        style={btnStyle}
-        disabled={selectedLink === null}
-        onClick={() => selectedLink !== null && useSimStore.getState().degradeLink(selectedLink, LINK_DEGRADE_FACTOR)}
-      >
-        Degrade Link
-      </button>
-      <button
-        style={btnStyle}
-        disabled={selectedNode === null}
+        style={nodeLocked ? lockedBtnStyle : btnStyle}
+        disabled={nodeLocked}
+        title={nodeHint ?? `Fail every node within ${REGION_OUTAGE_RADIUS} hops — a whole datacentre going dark`}
         onClick={() => selectedNode !== null && useSimStore.getState().regionOutage(selectedNode, REGION_OUTAGE_RADIUS)}
       >
         Region Outage
       </button>
       <button
-        style={btnStyle}
-        disabled={selectedNode === null}
+        style={nodeLocked ? lockedBtnStyle : btnStyle}
+        disabled={nodeLocked}
+        title={nodeHint ?? `Flood ${BURST_MULTIPLIER}x traffic from here for ${BURST_DURATION} ticks`}
         onClick={() => selectedNode !== null && useSimStore.getState().trafficBurst(selectedNode, BURST_MULTIPLIER, BURST_DURATION)}
       >
         Traffic Burst
+      </button>
+      <button
+        style={linkLocked ? lockedBtnStyle : btnStyle}
+        disabled={linkLocked}
+        title={linkHint ?? `Cut link ${selectedLink} to ${LINK_DEGRADE_FACTOR * 100}% capacity`}
+        onClick={() => selectedLink !== null && useSimStore.getState().degradeLink(selectedLink, LINK_DEGRADE_FACTOR)}
+      >
+        Degrade Link
       </button>
     </div>
   );

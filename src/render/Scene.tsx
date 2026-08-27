@@ -57,8 +57,12 @@ function SceneContents({ controller, refs, hudRef }: { controller: SimController
       <Links ref={refs.links} buffers={controller.buffers} />
       <Packets ref={refs.packets} buffers={controller.buffers} />
       <OrbitControls makeDefault />
-      <Stats />
-      <Hud controller={controller} hudRef={hudRef} />
+      {/* §11 requires the dev HUD, not a production one — the fps panel and
+          telemetry line are debug instrumentation and read as clutter to an
+          end user, so both are dev-only. `import.meta.env.DEV` is statically
+          false in a build, so Stats/Hud drop out of the bundle entirely. */}
+      {import.meta.env.DEV && <Stats />}
+      {import.meta.env.DEV && <Hud controller={controller} hudRef={hudRef} />}
     </>
   );
 }
@@ -83,6 +87,7 @@ export default function Scene({ controller }: Props) {
       <div
         ref={hudRef}
         style={{
+          display: import.meta.env.DEV ? 'block' : 'none',
           position: 'absolute',
           top: 8,
           left: 8,

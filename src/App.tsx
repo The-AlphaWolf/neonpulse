@@ -8,6 +8,7 @@ import ControlBar from './ui/ControlBar';
 import TimelineScrubber from './ui/TimelineScrubber';
 import Inspector from './ui/Inspector';
 import IncidentFeed from './ui/IncidentFeed';
+import Guide from './ui/Guide';
 import { useSimStore } from './state/simStore';
 import type { SimConfig } from './sim/types';
 
@@ -46,12 +47,15 @@ export default function App() {
   }
 
   return (
-    <div style={{ width: '100vw', height: '100vh', background: '#04050a' }}>
+    // 100%, not 100vw: 100vw ignores the scrollbar gutter and forced a
+    // horizontal overflow on every browser that reserves one.
+    <div style={{ position: 'relative', width: '100%', height: '100%', background: '#04050a', overflow: 'hidden' }}>
       <Scene controller={controllerRef.current} />
       <ControlBar />
       <TimelineScrubber />
       <Inspector />
       <IncidentFeed />
+      <Guide />
     </div>
   );
 }

@@ -18,7 +18,10 @@ const panelStyle: CSSProperties = {
   color: '#e2e8f0',
   fontFamily: 'monospace',
   fontSize: 11,
-  marginTop: 40, // below the HUD in Scene.tsx's top-left corner
+  borderRadius: 8,
+  border: '1px solid #1e293b',
+  backdropFilter: 'blur(6px)',
+  marginTop: 40, // below the dev HUD in Scene.tsx's top-left corner
 };
 
 export default function Inspector() {
@@ -76,7 +79,16 @@ export default function Inspector() {
         </div>
       )}
 
-      {!node && !link && <div style={{ marginTop: 8, color: '#64748b' }}>Click a node, or enter a link id.</div>}
+      {!node && !link && (
+        <div style={{ marginTop: 10, color: '#64748b', lineHeight: 1.5 }}>
+          <div style={{ color: '#7dd3fc' }}>Nothing selected.</div>
+          <div style={{ marginTop: 6 }}>
+            Click any router in the scene to see its status, queue depth and the packets sitting on it — and to unlock the
+            chaos controls top-right.
+          </div>
+          <div style={{ marginTop: 6 }}>Links have no click target: type a link id above to inspect one.</div>
+        </div>
+      )}
     </div>
   );
 }
